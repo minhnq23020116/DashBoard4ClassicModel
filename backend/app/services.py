@@ -25,6 +25,11 @@ ALLOWED_ROW_DIMENSIONS = {
 }
 
 
+def _contains_insensitive(column, value: str):
+    normalized = value.strip().lower()
+    return func.lower(column).like(f"%{normalized}%")
+
+
 def _base_sales_query():
     line_total = (OrderDetail.quantityOrdered * OrderDetail.priceEach).label("lineTotal")
     return (
@@ -64,11 +69,11 @@ def search_orders(
     if end_date:
         query = query.where(Order.orderDate <= end_date)
     if customer_name:
-        query = query.where(Customer.customerName.ilike(f"%{customer_name}%"))
+        query = query.where(_contains_insensitive(Customer.customerName, customer_name))
     if product_code:
-        query = query.where(Product.productCode.ilike(f"%{product_code}%"))
+        query = query.where(_contains_insensitive(Product.productCode, product_code))
     if product_name:
-        query = query.where(Product.productName.ilike(f"%{product_name}%"))
+        query = query.where(_contains_insensitive(Product.productName, product_name))
 
     count_stmt = select(func.count()).select_from(query.subquery())
     total = db.scalar(count_stmt) or 0

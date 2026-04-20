@@ -136,6 +136,63 @@ function App() {
         </form>
       </section>
 
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Kết quả đơn hàng</h2>
+          <span className="tag">
+            Trang {searchResult.meta.page} / {Math.max(searchResult.meta.total_pages, 1)}
+          </span>
+        </div>
+        {error ? <div className="error-banner">{error}</div> : null}
+        {loading ? <div className="loading">Đang tải dữ liệu...</div> : null}
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Ngày</th>
+                <th>Khách hàng</th>
+                <th>Sản phẩm</th>
+                <th>Line</th>
+                <th>SL</th>
+                <th>Giá</th>
+                <th>Doanh thu</th>
+              </tr>
+            </thead>
+            <tbody>
+              {searchResult.data.map((item) => (
+                <tr key={`${item.orderNumber}-${item.productCode}`}>
+                  <td>{item.orderNumber}</td>
+                  <td>{item.orderDate}</td>
+                  <td>{item.customerName}</td>
+                  <td>
+                    <strong>{item.productCode}</strong>
+                    <div>{item.productName}</div>
+                  </td>
+                  <td>{item.productLine}</td>
+                  <td>{item.quantityOrdered}</td>
+                  <td>{formatCurrency(item.priceEach)}</td>
+                  <td>{formatCurrency(item.lineTotal)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="pagination">
+          <button className="ghost-button" type="button" onClick={() => nextPage(-1)} disabled={page <= 1}>
+            Trước
+          </button>
+          <button
+            className="ghost-button"
+            type="button"
+            onClick={() => nextPage(1)}
+            disabled={page >= (searchResult.meta.total_pages || 1)}
+          >
+            Sau
+          </button>
+        </div>
+      </section>
+
       <section className="grid two-up">
         <article className="panel">
           <div className="panel-head">
@@ -243,62 +300,6 @@ function App() {
         </article>
       </section>
 
-      <section className="panel">
-        <div className="panel-head">
-          <h2>Kết quả đơn hàng</h2>
-          <span className="tag">
-            Trang {searchResult.meta.page} / {Math.max(searchResult.meta.total_pages, 1)}
-          </span>
-        </div>
-        {error ? <div className="error-banner">{error}</div> : null}
-        {loading ? <div className="loading">Đang tải dữ liệu...</div> : null}
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Ngày</th>
-                <th>Khách hàng</th>
-                <th>Sản phẩm</th>
-                <th>Line</th>
-                <th>SL</th>
-                <th>Giá</th>
-                <th>Doanh thu</th>
-              </tr>
-            </thead>
-            <tbody>
-              {searchResult.data.map((item) => (
-                <tr key={`${item.orderNumber}-${item.productCode}`}>
-                  <td>{item.orderNumber}</td>
-                  <td>{item.orderDate}</td>
-                  <td>{item.customerName}</td>
-                  <td>
-                    <strong>{item.productCode}</strong>
-                    <div>{item.productName}</div>
-                  </td>
-                  <td>{item.productLine}</td>
-                  <td>{item.quantityOrdered}</td>
-                  <td>{formatCurrency(item.priceEach)}</td>
-                  <td>{formatCurrency(item.lineTotal)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="pagination">
-          <button className="ghost-button" type="button" onClick={() => nextPage(-1)} disabled={page <= 1}>
-            Trước
-          </button>
-          <button
-            className="ghost-button"
-            type="button"
-            onClick={() => nextPage(1)}
-            disabled={page >= (searchResult.meta.total_pages || 1)}
-          >
-            Sau
-          </button>
-        </div>
-      </section>
     </div>
   );
 }
